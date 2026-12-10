@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0c2d48" />
+  <title>Water Standards Hub — სისტემაში შესვლა</title>
+  <style id="gate-style">
+    :root {
+      color-scheme: dark;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Georgian", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 0%, #0c2d48 0%, #09131f 64%);
+      color: #e9ecef;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .gate-card {
+      width: 100%;
+      max-width: 445px;
+      background: rgba(16, 24, 38, 0.96);
+      border: 1px solid rgba(0, 150, 214, 0.38);
+      border-radius: 14px;
+      padding: 30px 28px;
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.58);
+    }
+    .gate-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .gate-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(0, 150, 214, 0.18);
+      color: #4cc9f0;
+      border: 1px solid rgba(76, 201, 240, 0.32);
+    }
+    .lang-btn {
+      background: transparent;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .lang-btn:hover { border-color: #4cc9f0; color: #fff; }
+    h1 {
+      margin: 0 0 6px 0;
+      font-size: 22px;
+      letter-spacing: 0.3px;
+      color: #f8fafc;
+    }
+    .subtitle {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #94a3b8;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 7px;
+      color: #cbd5e1;
+    }
+    .input-wrap {
+      position: relative;
+      margin-bottom: 15px;
+    }
+    input[type="password"], input[type="text"] {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0b1220;
+      color: #f8fafc;
+      font-size: 16px;
+      outline: none;
+    }
+    input:focus { border-color: #0096c7; box-shadow: 0 0 0 2px rgba(0, 150, 199, 0.25); }
+    .submit-btn {
+      width: 100%;
+      margin-top: 4px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: none;
+      background: linear-gradient(135deg, #0077b6 0%, #0096c7 100%);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14.5px;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .submit-btn:disabled { opacity: 0.6; cursor: wait; }
+    .error-msg {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.42);
+      color: #fca5a5;
+      font-size: 13px;
+      display: none;
+    }
+    .sec-note {
+      margin-top: 18px;
+      font-size: 11px;
+      color: #64748b;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="gate-root" class="gate-card">
+    <div class="gate-top">
+      <span class="gate-badge">💧 Water Standards Hub • v2.3 Core</span>
+      <button id="lang-toggle" type="button" class="lang-btn">EN</button>
+    </div>
+    <h1 id="lbl-title">სისტემაში შესვლა</h1>
+    <p id="lbl-sub" class="subtitle">წყალმომარაგებისა და წყალარინების საინჟინრო სტანდარტების, გაშიფრული დოკუმენტაციისა და კალკულატორების დაცული პლატფორმა.</p>
+    <form id="unlock-form">
+      <label id="lbl-user" for="user-input">მომხმარებლის სახელი</label>
+      <div class="input-wrap">
+        <input id="user-input" type="text" autocomplete="username" required autofocus placeholder="admin" />
+      </div>
+      <label id="lbl-pass" for="pass-input">პაროლი</label>
+      <div class="input-wrap">
+        <input id="pass-input" type="password" autocomplete="current-password" required placeholder="••••••••••••" />
+      </div>
+      <button id="submit-btn" type="submit" class="submit-btn">შესვლა</button>
+      <div id="err-box" class="error-msg"></div>
+    </form>
+    <div id="lbl-sec" class="sec-note">დაცულია PBKDF2-SHA256 + AES-256-GCM კრიპტოგრაფიული დაშიფვრით</div>
+  </div>
+
+  <script>
+    (function () {
+      const ITERATIONS = 250000;
+      const STORAGE_KEY = 'water_standards_hub_dek_v23';
+      const PAYLOAD_VER = '7a798ed3519d';
+
+      const STRINGS = {
+        ka: {
+          toggle: 'EN',
+          title: 'სისტემაში შესვლა',
+          sub: 'წყალმომარაგებისა და წყალარინების საინჟინრო სტანდარტების, გაშიფრული დოკუმენტაციისა და კალკულატორების დაცული პლატფორმა.',
+          user: 'მომხმარებლის სახელი',
+          pass: 'პაროლი',
+          btn: 'შესვლა',
+          unlocking: 'მიმდინარეობს ავტორიზაცია და AES-256 გაშიფვრა...',
+          wrong: 'მომხმარებლის სახელი ან პაროლი არასწორია.',
+          loadErr: 'დაშიფრული პაკეტის ჩატვირთვა ვერ მოხერხდა.',
+          sec: 'დაცულია PBKDF2-SHA256 + AES-256-GCM კრიპტოგრაფიული დაშიფვრით'
+        },
+        en: {
+          toggle: 'KA',
+          title: 'Sign In',
+          sub: 'Protected Water Supply & Wastewater Engineering Standards, Decoded Archive, Drawings & Calculators Portal.',
+          user: 'Username',
+          pass: 'Password',
+          btn: 'Sign In',
+          unlocking: 'Authenticating & decrypting AES-256...',
+          wrong: 'Invalid username or password.',
+          loadErr: 'Failed to download encrypted application payload.',
+          sec: 'Protected with client-side PBKDF2-SHA256 + AES-256-GCM encryption'
+        }
+      };
+
+      let lang = 'ka';
+      const langBtn = document.getElementById('lang-toggle');
+      const titleEl = document.getElementById('lbl-title');
+      const subEl = document.getElementById('lbl-sub');
+      const userLbl = document.getElementById('lbl-user');
+      const passLbl = document.getElementById('lbl-pass');
+      const submitBtn = document.getElementById('submit-btn');
+      const errBox = document.getElementById('err-box');
+      const secEl = document.getElementById('lbl-sec');
+      const userInput = document.getElementById('user-input');
+      const passInput = document.getElementById('pass-input');
+      const form = document.getElementById('unlock-form');
+
+      langBtn.addEventListener('click', function () {
+        lang = lang === 'ka' ? 'en' : 'ka';
+        const s = STRINGS[lang];
+        langBtn.textContent = s.toggle;
+        titleEl.textContent = s.title;
+        subEl.textContent = s.sub;
+        userLbl.textContent = s.user;
+        passLbl.textContent = s.pass;
+        submitBtn.textContent = s.btn;
+        secEl.textContent = s.sec;
+      });
+
+      function b64ToBytes(b64) {
+        const bin = atob(b64);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      let cachedPayloadPromise = null;
+      function fetchPayload() {
+        if (!cachedPayloadPromise) {
+          cachedPayloadPromise = fetch('./payload.enc?v=' + PAYLOAD_VER, { cache: 'no-cache' }).then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.arrayBuffer();
+          });
+        }
+        return cachedPayloadPromise;
+      }
+
+      function parseEnvelope(payloadBuf) {
+        const view = new DataView(payloadBuf);
+        const headerLen = view.getUint32(0, false);
+        const allBytes = new Uint8Array(payloadBuf);
+        const headerJson = new TextDecoder().decode(allBytes.subarray(4, 4 + headerLen));
+        return {
+          header: JSON.parse(headerJson),
+          ciphertextAndTag: allBytes.subarray(4 + headerLen)
+        };
+      }
+
+      async function bootWithDek(dekB64, unlockedUser, envelope) {
+        const aesKey = await crypto.subtle.importKey(
+          'raw',
+          b64ToBytes(dekB64),
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['decrypt']
+        );
+
+        const compressedBuf = await crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv: b64ToBytes(envelope.header.payloadIvB64) },
+          aesKey,
+          envelope.ciphertextAndTag
+        );
+
+        const ds = new DecompressionStream('gzip');
+        const decompressedStream = new Blob([compressedBuf]).stream().pipeThrough(ds);
+        const jsonText = await new Response(decompressedStream).text();
+        const appPayload = JSON.parse(jsonText);
+
+        document.documentElement.style.colorScheme = 'light';
+        const gateStyle = document.getElementById('gate-style');
+        if (gateStyle) gateStyle.remove();
+
+        document.title = appPayload.title || 'Water Standards Hub v2.3';
+        const appStyle = document.createElement('style');
+        appStyle.textContent = appPayload.css;
+        document.head.appendChild(appStyle);
+
+        window.__WATER_HUB_LOCK_SESSION__ = function () {
+          try { sessionStorage.removeItem(STORAGE_KEY); } catch (_) {}
+          window.location.reload();
+        };
+
+        window.__WATER_HUB_BOOT_CTX__ = {
+          dekKey: aesKey,
+          bundle: appPayload.bundle,
+          docShardMap: appPayload.docShardMap,
+          vaultVersion: PAYLOAD_VER,
+          user: unlockedUser || 'admin'
+        };
+
+        document.body.removeAttribute('style');
+        document.body.innerHTML = appPayload.bodyHtml;
+
+        const runtimeScript = document.createElement('script');
+        runtimeScript.textContent = appPayload.engineJs + '\n;\n' + appPayload.appJs;
+        document.body.appendChild(runtimeScript);
+      }
+
+      (async function tryRestoreSession() {
+        try {
+          const saved = sessionStorage.getItem(STORAGE_KEY);
+          if (!saved) return;
+          const parsed = JSON.parse(saved);
+          const payloadBuf = await fetchPayload();
+          const envelope = parseEnvelope(payloadBuf);
+          if (parsed.saltB64 !== envelope.header.saltB64 || !parsed.dekB64) {
+            sessionStorage.removeItem(STORAGE_KEY);
+            return;
+          }
+          await bootWithDek(parsed.dekB64, parsed.user || 'admin', envelope);
+        } catch (e) {
+          sessionStorage.removeItem(STORAGE_KEY);
+        }
+      })();
+
+      form.addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        errBox.style.display = 'none';
+        submitBtn.disabled = true;
+        submitBtn.textContent = STRINGS[lang].unlocking;
+
+        let payloadBuf;
+        try {
+          payloadBuf = await fetchPayload();
+        } catch (e) {
+          errBox.textContent = STRINGS[lang].loadErr;
+          errBox.style.display = 'block';
+          submitBtn.disabled = false;
+          submitBtn.textContent = STRINGS[lang].btn;
+          return;
+        }
+
+        try {
+          const envelope = parseEnvelope(payloadBuf);
+          const normUser = userInput.value.trim().toLowerCase();
+          const rawPass = passInput.value;
+
+          const keyMaterial = await crypto.subtle.importKey(
+            'raw',
+            new TextEncoder().encode(normUser + ':' + rawPass),
+            'PBKDF2',
+            false,
+            ['deriveKey']
+          );
+          const kek = await crypto.subtle.deriveKey(
+            {
+              name: 'PBKDF2',
+              salt: b64ToBytes(envelope.header.saltB64),
+              iterations: ITERATIONS,
+              hash: 'SHA-256'
+            },
+            keyMaterial,
+            { name: 'AES-GCM', length: 256 },
+            false,
+            ['decrypt']
+          );
+
+          let unlockedSlot = null;
+          for (let i = 0; i < envelope.header.slots.length; i++) {
+            const s = envelope.header.slots[i];
+            try {
+              const slotPlain = await crypto.subtle.decrypt(
+                { name: 'AES-GCM', iv: b64ToBytes(s.ivB64) },
+                kek,
+                b64ToBytes(s.ctB64)
+              );
+              unlockedSlot = JSON.parse(new TextDecoder().decode(slotPlain));
+              break;
+            } catch (_) {}
+          }
+
+          if (!unlockedSlot) {
+            throw new Error('INVALID_CREDENTIALS');
+          }
+
+          try {
+            sessionStorage.setItem(
+              STORAGE_KEY,
+              JSON.stringify({
+                saltB64: envelope.header.saltB64,
+                dekB64: unlockedSlot.dekB64,
+                user: unlockedSlot.user
+              })
+            );
+          } catch (_) {}
+
+          await bootWithDek(unlockedSlot.dekB64, unlockedSlot.user, envelope);
+        } catch (err) {
+          errBox.textContent = STRINGS[lang].wrong;
+          errBox.style.display = 'block';
+          submitBtn.disabled = false;
+          submitBtn.textContent = STRINGS[lang].btn;
+          passInput.select();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
